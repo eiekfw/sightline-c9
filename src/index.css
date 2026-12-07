@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Authentic VALORANT / VCT Broadcast Palette */
+  --color-val-bg: #0F1923;
+  --color-val-panel: #16222E;
+  --color-val-recessed: #0B131B;
+  --color-val-paper: #ECE8E1;
+  --color-val-paper-muted: #D7D1C5;
+
+  --color-val-red: #FF4655;
+  --color-val-red-deep: #BD3944;
+  --color-val-mint: #00E5A3;
+  --color-val-amber: #FFB800;
+  --color-val-slate: #8B97A4;
+  --color-val-border: #273645;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    background-color: var(--color-val-bg);
+    background-image:
+      linear-gradient(rgba(236, 232, 225, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(236, 232, 225, 0.025) 1px, transparent 1px);
+    background-size: 36px 36px;
+    color: var(--color-val-paper);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+  }
+
+  button,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  select option {
+    background-color: #16222E;
+    color: #ECE8E1;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature VALORANT sharp tactical panel with corner notch accent */
+.val-panel {
+  background-color: rgba(22, 34, 46, 0.94);
+  border: 1px solid #273645;
+  position: relative;
+}
+
+.val-recessed {
+  background-color: #0B131B;
+  border: 1px solid #22303E;
+}
+
+/* Signature VALORANT Editorial Off-White Dossier Strip */
+.val-paper-card {
+  background-color: #ECE8E1;
+  color: #0F1923;
+  border: 1px solid #D7D1C5;
+}
+
+/* Signature VALORANT 45-degree clipped corner primary CTA */
+.val-btn-red {
+  background-color: #FF4655;
+  color: #FFFFFF;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  transition: background-color 150ms ease;
+}
+
+.val-btn-red:hover {
+  background-color: #E03543;
+}
+
+.val-clip-sm {
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0F1923;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2C3D4F;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF4655;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
