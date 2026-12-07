@@ -76,13 +76,21 @@ export function predictOperatorTendency(
       ? 'MODERATE'
       : 'LOW';
 
-  // Pull sniper-specific or map fallback sightlines
+  // Pull GRID-imported sightlines first, then sniper-specific or map fallback sightlines
   const mapAngles = allSightlines.filter((s) => s.mapId === mapId);
-  const sniperMapAngles = mapAngles.filter((s) => s.sniperId === sniper.id);
-  const topAngles = (sniperMapAngles.length > 0 ? sniperMapAngles : mapAngles)
-    .slice()
-    .sort((a, b) => b.frequencyPct - a.frequencyPct)
-    .slice(0, 3);
+  const gridAngles = mapAngles.filter((s) => s.source === 'GRID_IMPORT');
+  const sniperMapAngles = mapAngles.filter(
+    (s) => s.source !== 'GRID_IMPORT' && s.sniperId === sniper.id
+  );
+  const baseAngles =
+    sniperMapAngles.length > 0
+      ? sniperMapAngles
+      : mapAngles.filter((s) => s.source !== 'GRID_IMPORT');
+
+  const topAngles = [
+    ...gridAngles,
+    ...baseAngles.slice().sort((a, b) => b.frequencyPct - a.frequencyPct),
+  ].slice(0, 4);
 
   // Site hold probability distribution
   const mapInfo = VAL_MAPS.find((m) => m.id === mapId);

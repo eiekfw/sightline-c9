@@ -135,13 +135,13 @@ export function ValorantTacticalMap({
               )}
               <text
                 x={z.x + z.w / 2}
-                y={z.y + z.h / 2 + 1}
+                y={isSite ? z.y + z.h - 2.6 : z.y + z.h / 2 + 1}
                 textAnchor="middle"
-                fontSize={isSite ? '3.1' : isTp ? '2.1' : '2.3'}
+                fontSize={isSite ? '2.8' : isTp ? '2.0' : '2.1'}
                 fontWeight={isSite ? '700' : '600'}
                 fill={isSite ? '#ECE8E1' : isTp ? '#FFB800' : '#7E8F9F'}
                 fontFamily="JetBrains Mono"
-                opacity={isSite ? 0.9 : 0.78}
+                opacity={isSite ? 0.85 : 0.72}
               >
                 {z.label}
               </text>

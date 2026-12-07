@@ -296,9 +296,16 @@ export function OperatorProfilerView({
           {selectedAngle && (
             <div className="val-recessed p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-display text-base font-bold text-white">
-                  {selectedAngle.callout}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-display text-base font-bold text-white">
+                    {selectedAngle.callout}
+                  </span>
+                  {selectedAngle.source === 'GRID_IMPORT' && (
+                    <span className="border border-[#FFB800]/60 bg-[#FFB800]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FFB800]">
+                      GRID IMPORT
+                    </span>
+                  )}
+                </div>
                 <span className="font-mono text-xs text-[#FF4655] tabular-nums">
                   1st Contact {formatRoundClock(selectedAngle.contactSecRemaining)} ·{' '}
                   {selectedAngle.firstKillRatePct}% FK · {selectedAngle.escapeRatePct}% Untraded
