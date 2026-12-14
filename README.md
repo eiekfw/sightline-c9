@@ -2,6 +2,10 @@
 
 Built for **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026** — **Category 1 (VAL/GC: VALORANT Tactical Scouting, Utility Placement & Operator Profiler)**.
 
+- **Live Demo:** https://eiekfw.github.io/sightline-c9/
+- **Video Demo:** https://youtu.be/NUd73waFljg
+- **License:** MIT (`./LICENSE`)
+
 Sightline C9 is a VCT-grade tactical scouting platform built specifically for **VALORANT and Game Changers** coaching staffs, uniting a chronological **2D Utility Placement & Timing-Gap Engine**, an **Economy-Aware Operator Tendency & Sightline Cone Profiler**, **Official GRID VALORANT JSON/JSONL Ingestion**, and an **Anti-Strat Briefing Workspace**.
 
 ## Core Modules
