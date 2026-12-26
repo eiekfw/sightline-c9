@@ -1,4 +1,5 @@
 import type {
+  CounterOverlayPlan,
   OperatorSightline,
   UtilityKind,
   UtilityPlacement,
@@ -17,6 +18,7 @@ interface ValorantTacticalMapProps {
   sightlines?: OperatorSightline[];
   selectedSightlineId?: string | null;
   onSelectSightline?: (s: OperatorSightline) => void;
+  counterOverlay?: CounterOverlayPlan | null;
 }
 
 const UTILITY_COLORS: Record<UtilityKind, { fill: string; stroke: string; label: string }> = {
@@ -54,6 +56,7 @@ export function ValorantTacticalMap({
   sightlines = [],
   selectedSightlineId,
   onSelectSightline,
+  counterOverlay = null,
 }: ValorantTacticalMapProps) {
   const zones = MAP_BLUEPRINTS[mapId];
 
@@ -95,6 +98,7 @@ export function ValorantTacticalMap({
         {zones.map((z) => {
           const isSite = z.kind === 'SITE';
           const isTp = z.kind === 'TELEPORTER';
+          const isDoor = z.kind === 'DOOR';
           const isSpawn = z.kind === 'SPAWN';
           return (
             <g key={z.id}>
@@ -108,6 +112,8 @@ export function ValorantTacticalMap({
                     ? 'rgba(236, 232, 225, 0.08)'
                     : isTp
                     ? 'rgba(255, 184, 0, 0.14)'
+                    : isDoor
+                    ? 'rgba(56, 189, 248, 0.16)'
                     : isSpawn
                     ? 'rgba(139, 151, 164, 0.06)'
                     : 'rgba(38, 52, 66, 0.42)'
@@ -117,12 +123,14 @@ export function ValorantTacticalMap({
                     ? '#ECE8E1'
                     : isTp
                     ? '#FFB800'
+                    : isDoor
+                    ? '#38BDF8'
                     : isSpawn
                     ? '#3A4D61'
                     : '#2C3F52'
                 }
                 strokeWidth={isSite ? 0.7 : 0.45}
-                strokeDasharray={isSpawn ? '2 1.5' : undefined}
+                strokeDasharray={isSpawn || isDoor ? '2 1.5' : undefined}
               />
               {/* Site Plant Box Corner Marks */}
               {isSite && (
@@ -133,15 +141,26 @@ export function ValorantTacticalMap({
                   strokeWidth="0.9"
                 />
               )}
+              {isDoor && (
+                <circle
+                  cx={z.x + z.w / 2}
+                  cy={z.y + z.h / 2}
+                  r={Math.min(z.w, z.h) * 0.42}
+                  fill="none"
+                  stroke="#38BDF8"
+                  strokeWidth="0.5"
+                  strokeDasharray="1.4 1"
+                />
+              )}
               <text
                 x={z.x + z.w / 2}
                 y={isSite ? z.y + z.h - 2.6 : z.y + z.h / 2 + 1}
                 textAnchor="middle"
-                fontSize={isSite ? '2.8' : isTp ? '2.0' : '2.1'}
+                fontSize={isSite ? '2.8' : isTp || isDoor ? '1.9' : '2.1'}
                 fontWeight={isSite ? '700' : '600'}
-                fill={isSite ? '#ECE8E1' : isTp ? '#FFB800' : '#7E8F9F'}
+                fill={isSite ? '#ECE8E1' : isTp ? '#FFB800' : isDoor ? '#38BDF8' : '#7E8F9F'}
                 fontFamily="JetBrains Mono"
-                opacity={isSite ? 0.85 : 0.72}
+                opacity={isSite ? 0.85 : 0.78}
               >
                 {z.label}
               </text>
@@ -331,6 +350,85 @@ export function ValorantTacticalMap({
               </g>
             );
           })}
+
+        {/* VISUAL COUNTER-UTILITY OVERLAY (Animated Trajectory + Sweep Zone + Risk Drop!) */}
+        {counterOverlay && (
+          <g className="pointer-events-none">
+            {/* Curved Utility Arc from Approach -> Choke/Anchor */}
+            <path
+              d={`M ${counterOverlay.fromX} ${counterOverlay.fromY} Q ${
+                (counterOverlay.fromX + counterOverlay.toX) / 2 +
+                (counterOverlay.fromX > 50 ? -10 : 10)
+              } ${(counterOverlay.fromY + counterOverlay.toY) / 2 - 8} ${counterOverlay.toX} ${
+                counterOverlay.toY
+              }`}
+              fill="none"
+              stroke="#00E5A3"
+              strokeWidth="1.2"
+              strokeDasharray="2.4 1.4"
+            />
+            {/* Origin Throw Marker */}
+            <circle
+              cx={counterOverlay.fromX}
+              cy={counterOverlay.fromY}
+              r="2.0"
+              fill="#00E5A3"
+              stroke="#0A1118"
+              strokeWidth="0.6"
+            />
+            {/* Counter Impact Sweep Zone */}
+            <circle
+              cx={counterOverlay.toX}
+              cy={counterOverlay.toY}
+              r={counterOverlay.sweepRadius}
+              fill="rgba(0, 229, 163, 0.22)"
+              stroke="#00E5A3"
+              strokeWidth="1.0"
+              strokeDasharray="2.2 1.2"
+            />
+            <circle
+              cx={counterOverlay.toX}
+              cy={counterOverlay.toY}
+              r="3.2"
+              fill="#0F1923"
+              stroke="#00E5A3"
+              strokeWidth="0.8"
+            />
+            <text
+              x={counterOverlay.toX}
+              y={counterOverlay.toY + 0.9}
+              textAnchor="middle"
+              fontSize="2.0"
+              fontWeight="800"
+              fill="#00E5A3"
+              fontFamily="JetBrains Mono"
+            >
+              CTR
+            </text>
+            {/* Floating Risk-Reduction Telemetry Pill */}
+            <rect
+              x={Math.max(4, Math.min(60, counterOverlay.toX - 18))}
+              y={Math.max(8, counterOverlay.toY - counterOverlay.sweepRadius - 7.5)}
+              width="36"
+              height="6.2"
+              rx="1"
+              fill="#0A1118"
+              stroke="#00E5A3"
+              strokeWidth="0.55"
+            />
+            <text
+              x={Math.max(22, Math.min(78, counterOverlay.toX))}
+              y={Math.max(12.2, counterOverlay.toY - counterOverlay.sweepRadius - 3.3)}
+              textAnchor="middle"
+              fontSize="2.25"
+              fontWeight="800"
+              fill="#00E5A3"
+              fontFamily="JetBrains Mono"
+            >
+              FK {counterOverlay.riskBeforePct}% → {counterOverlay.riskAfterPct}%
+            </text>
+          </g>
+        )}
       </svg>
     </div>
   );

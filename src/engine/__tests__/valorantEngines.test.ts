@@ -4,6 +4,7 @@ import {
   UTILITY_PLACEMENTS,
 } from '../../data/valorantData';
 import {
+  computeCounterOverlayForSightline,
   formatRoundClock,
   predictOperatorTendency,
 } from '../operatorEngine';
@@ -75,6 +76,27 @@ describe('Operator Tendency & Sniper Profiler', () => {
     expect(formatRoundClock(100)).toBe('01:40');
     expect(formatRoundClock(65)).toBe('01:05');
     expect(formatRoundClock(0)).toBe('00:00');
+  });
+
+  it('supports 3-site Lotus map breakdown and computes counter-overlay risk reduction', () => {
+    const oxy = SNIPER_PROFILES.find((s) => s.id === 'sniper-oxy')!;
+    const pred = predictOperatorTendency({
+      sniper: oxy,
+      mapId: 'LOTUS',
+      side: 'DEF',
+      economyState: 'FULL_BUY',
+      teamBankCredits: 5800,
+      sniperUltReady: false,
+      roundNumber: 5,
+    });
+    expect(pred.siteBreakdown.map((b) => b.site)).toEqual(['A', 'MID', 'B', 'C']);
+    expect(pred.topAngles.length).toBeGreaterThan(0);
+
+    const counter = computeCounterOverlayForSightline(pred.topAngles[0]);
+    expect(counter.riskAfterPct).toBeLessThan(counter.riskBeforePct);
+    expect(counter.riskBeforePct - counter.riskAfterPct).toBeGreaterThanOrEqual(25);
+    expect(counter.toX).toBeGreaterThanOrEqual(8);
+    expect(counter.toX).toBeLessThanOrEqual(92);
   });
 });
 

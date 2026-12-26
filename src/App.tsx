@@ -41,7 +41,7 @@ export default function App() {
   });
   const [mapId, setMapId] = useState<ValMapId>(() => {
     const m = new URLSearchParams(window.location.search).get('map')?.toUpperCase();
-    if (m === 'HAVEN' || m === 'BIND') return m;
+    if (m === 'HAVEN' || m === 'BIND' || m === 'LOTUS') return m;
     return 'ASCENT';
   });
   const [opponentId, setOpponentId] = useState<string>('sen-val');
@@ -301,7 +301,7 @@ export default function App() {
             SIGHTLINE C9 // Cloud9 × JetBrains Sky&apos;s The Limit Hackathon 2026 (Category 1: VALORANT / Game Changers)
           </span>
           <span>
-            Utility Tempo Engine · Operator Economy Profiler · GRID Ready · MIT Licensed
+            Curated VCT/GC Sample Data · Upload Live GRID JSON/JSONL · MIT Licensed
           </span>
         </div>
       </footer>

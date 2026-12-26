@@ -11,13 +11,13 @@ Sightline C9 is a VCT-grade tactical scouting platform built specifically for **
 ## Core Modules
 
 1. **Utility Placement & Round-Tempo Engine (`UtilityEngineView`)**
-   - Architectural 2D callout blueprints for **Ascent**, **Haven (3-site)**, and **Bind (Teleporters)**.
+   - Architectural 2D callout blueprints for **Ascent**, **Haven (3-site)**, **Bind (Teleporters)**, and **Lotus (3-site Revolving Doors)**.
    - Interactive **Round-Clock Scrubber (`01:40` Barrier Drop → `00:00`)** with one-click **`Play Round Tempo`** simulation showing Smokes, Flashes, Recon Scans, and Stall/Molly zones with cast trajectories.
    - **Automated Fade-Gap Detector**: Pinpoints exact timing windows when defensive smokes or stalls expire (e.g., *Omen A-Main One-Way fades at 01:16 — 5s re-hit window*).
 
 2. **Operator Tendency & Sniper Profiler (`OperatorProfilerView`)**
    - Interactive **Economy & Round-State Simulator** (`$1,800`–`$9,000` bank slider, `PISTOL / ECO / FORCE / BONUS / FULL BUY`, Side toggle, Jett/Chamber Ultimate toggle) computing real-time **Operator Buy Probability (0–97%)**, **Expected Weapon**, and **Site Hold Distribution**.
-   - **Sniper Sightline Cone Blueprint**: Plots exact first-contact hold cones, contact timestamps, first-kill %, and untraded escape rates across **VCT Americas** (`C9 OXY`, `SEN zekken`, `G2 jawgemo`) and **VCT Game Changers** (`SR florescent`).
+   - **Sniper Sightline Cone Blueprint + Visual Counter-Overlay**: Plots exact first-contact hold cones, contact timestamps, first-kill %, and untraded escape rates across **VCT Americas** (`C9 OXY`, `SEN zekken`, `G2 jawgemo`) and **VCT Game Changers** (`SR florescent`), with a 1-click **Visual Counter-Overlay** quantifying First-Kill risk reduction (e.g. `73% → 23%`) and a **Head-to-Head Compare Snipers (VCT vs GC)** mode.
 
 3. **GRID VALORANT Data Hub (`GridValHubView`)**
    - Native parser for **GRID VALORANT Series State JSON** and **Series Events JSONL** streams (`player-used-ability`, `player-killed-player` with `weapon: "operator"`).

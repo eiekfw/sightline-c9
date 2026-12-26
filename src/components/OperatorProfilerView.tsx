@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Crosshair, DollarSign, ShieldAlert, Zap } from 'lucide-react';
+import { ArrowLeftRight, Crosshair, DollarSign, ShieldAlert, ShieldCheck, Zap } from 'lucide-react';
 import type {
   OperatorSightline,
   RoundEconomyState,
@@ -7,7 +7,11 @@ import type {
   ValMapId,
   ValSide,
 } from '../types/valorant';
-import { formatRoundClock, predictOperatorTendency } from '../engine/operatorEngine';
+import {
+  computeCounterOverlayForSightline,
+  formatRoundClock,
+  predictOperatorTendency,
+} from '../engine/operatorEngine';
 import { ValorantTacticalMap } from './ValorantTacticalMap';
 
 interface OperatorProfilerViewProps {
@@ -31,9 +35,16 @@ export function OperatorProfilerView({
   const [ultReady, setUltReady] = useState<boolean>(false);
   const [roundNumber, setRoundNumber] = useState<number>(4);
   const [selectedAngleId, setSelectedAngleId] = useState<string | null>(null);
+  const [showCounterOverlay, setShowCounterOverlay] = useState<boolean>(true);
+  const [compareMode, setCompareMode] = useState<boolean>(false);
+  const [compareSniperId, setCompareSniperId] = useState<string>('sniper-florescent');
 
   const activeSniper =
     snipers.find((s) => s.id === selectedSniperId) ?? snipers[0];
+  const rivalSniper =
+    snipers.find((s) => s.id === compareSniperId && s.id !== activeSniper.id) ??
+    snipers.find((s) => s.id !== activeSniper.id) ??
+    activeSniper;
 
   const prediction = useMemo(
     () =>
@@ -52,10 +63,35 @@ export function OperatorProfilerView({
     [activeSniper, mapId, side, economyState, bankCredits, ultReady, roundNumber, allSightlines]
   );
 
+  const rivalPrediction = useMemo(
+    () =>
+      predictOperatorTendency(
+        {
+          sniper: rivalSniper,
+          mapId,
+          side,
+          economyState,
+          teamBankCredits: bankCredits,
+          sniperUltReady: ultReady,
+          roundNumber,
+        },
+        allSightlines
+      ),
+    [rivalSniper, mapId, side, economyState, bankCredits, ultReady, roundNumber, allSightlines]
+  );
+
   const selectedAngle =
     prediction.topAngles.find((a) => a.id === selectedAngleId) ??
     prediction.topAngles[0] ??
     null;
+
+  const activeCounterOverlay = useMemo(
+    () =>
+      showCounterOverlay && selectedAngle
+        ? computeCounterOverlayForSightline(selectedAngle)
+        : null,
+    [showCounterOverlay, selectedAngle]
+  );
 
   return (
     <div className="space-y-4">
@@ -87,8 +123,96 @@ export function OperatorProfilerView({
               {s.handle} ({s.teamTag})
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setCompareMode((v) => !v)}
+            className={`ml-1 inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-bold transition-colors ${
+              compareMode
+                ? 'bg-[#FF4655] text-white'
+                : 'border border-[#0F1923] bg-transparent text-[#0F1923] hover:bg-[#0F1923]/10'
+            }`}
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5" />
+            {compareMode ? 'Comparing VCT vs GC' : 'Compare Snipers'}
+          </button>
         </div>
       </section>
+
+      {/* Optional Live Side-by-Side VCT vs Game Changers Sniper Comparison */}
+      {compareMode && (
+        <section className="val-panel border-l-4 border-l-[#00E5A3] p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ArrowLeftRight className="h-4 w-4 text-[#00E5A3]" />
+              <h3 className="font-display text-base font-bold text-white">
+                Head-to-Head Sniper Comparison — {activeSniper.handle} ({activeSniper.teamTag}) vs{' '}
+                {rivalSniper.handle} ({rivalSniper.teamTag})
+              </h3>
+            </div>
+            <div className="flex items-center gap-2 font-mono text-xs">
+              <span className="text-[#8B97A4]">Compare Against:</span>
+              <select
+                aria-label="Compare sniper rival"
+                value={rivalSniper.id}
+                onChange={(e) => setCompareSniperId(e.target.value)}
+                className="border border-[#273645] bg-[#0B131B] px-2.5 py-1 text-xs text-[#ECE8E1]"
+              >
+                {snipers
+                  .filter((s) => s.id !== activeSniper.id)
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.handle} ({s.teamTag} · {s.circuit === 'GAME_CHANGERS' ? 'GC' : 'VCT'})
+                    </option>
+                  ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {[
+              { sniper: activeSniper, pred: prediction, accent: '#FF4655' },
+              { sniper: rivalSniper, pred: rivalPrediction, accent: '#00E5A3' },
+            ].map(({ sniper: s, pred, accent }) => (
+              <div key={s.id} className="val-recessed p-3 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="font-display text-base font-bold text-white">
+                      {s.handle}{' '}
+                      <span className="font-mono text-xs" style={{ color: accent }}>
+                        ({s.teamTag})
+                      </span>
+                    </div>
+                    <div className="font-mono text-[10px] text-[#8B97A4]">
+                      {s.circuit === 'GAME_CHANGERS' ? 'VCT GAME CHANGERS' : 'VCT AMERICAS'} ·{' '}
+                      {s.primaryAgents.join(' / ')}
+                    </div>
+                  </div>
+                  <div className="text-right font-mono">
+                    <div className="text-2xl font-extrabold tabular-nums" style={{ color: accent }}>
+                      {pred.buyProbabilityPct}%
+                    </div>
+                    <div className="text-[10px] text-[#8B97A4]">OP BUY ({economyState})</div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 border-t border-[#273645] pt-2 font-mono text-[11px] tabular-nums">
+                  <div>
+                    <div className="text-[9px] text-[#8B97A4]">OP K/R</div>
+                    <div className="font-bold text-[#FFB800]">{s.opKillsPerRound.toFixed(2)}</div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-[#8B97A4]">1ST KILL</div>
+                    <div className="font-bold text-white">{s.opFirstKillPct}%</div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-[#8B97A4]">AGGRESSION</div>
+                    <div className="font-bold text-[#00E5A3]">{s.aggressionRating}/100</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Main Split: Economy Simulator + Sniper Sightline Cone Map */}
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[0.95fr_1.05fr]">
@@ -271,18 +395,27 @@ export function OperatorProfilerView({
           </div>
         </div>
 
-        {/* Right: Interactive Operator Sightline Cone Map + Angle Breakdown */}
+        {/* Right: Interactive Operator Sightline Cone Map + Visual Counter-Overlay */}
         <div className="val-panel p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Crosshair className="h-4 w-4 text-[#FF4655]" />
               <h3 className="font-display text-base font-bold text-[#ECE8E1]">
                 {mapId} Sniper Sightline Cones ({prediction.topAngles.length} Hot Angles)
               </h3>
             </div>
-            <span className="font-mono text-[11px] text-[#8B97A4]">
-              Click angle cone to inspect
-            </span>
+            <button
+              type="button"
+              onClick={() => setShowCounterOverlay((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[11px] font-bold transition-colors ${
+                showCounterOverlay
+                  ? 'border border-[#00E5A3] bg-[#00E5A3]/18 text-[#00E5A3]'
+                  : 'border border-[#273645] bg-[#0B131B] text-[#8B97A4] hover:text-white'
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {showCounterOverlay ? 'Counter-Overlay ON' : 'Show Counter-Overlay'}
+            </button>
           </div>
 
           <ValorantTacticalMap
@@ -291,7 +424,21 @@ export function OperatorProfilerView({
             sightlines={prediction.topAngles}
             selectedSightlineId={selectedAngle?.id}
             onSelectSightline={(s) => setSelectedAngleId(s.id)}
+            counterOverlay={activeCounterOverlay}
           />
+
+          {activeCounterOverlay && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-[#00E5A3]/50 bg-[#00E5A3]/10 px-3 py-2 font-mono text-xs">
+              <span className="font-bold text-[#00E5A3]">
+                {activeCounterOverlay.label}
+              </span>
+              <span className="font-bold text-white tabular-nums">
+                1st-Kill Risk: <span className="text-[#FF4655] line-through">{activeCounterOverlay.riskBeforePct}%</span>{' '}
+                → <span className="text-[#00E5A3]">{activeCounterOverlay.riskAfterPct}%</span>{' '}
+                (-{activeCounterOverlay.riskBeforePct - activeCounterOverlay.riskAfterPct}%)
+              </span>
+            </div>
+          )}
 
           {selectedAngle && (
             <div className="val-recessed p-3 space-y-2">

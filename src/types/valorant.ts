@@ -1,4 +1,4 @@
-export type ValMapId = 'ASCENT' | 'HAVEN' | 'BIND';
+export type ValMapId = 'ASCENT' | 'HAVEN' | 'BIND' | 'LOTUS';
 
 export type ValSide = 'ATK' | 'DEF';
 
@@ -15,7 +15,21 @@ export interface MapZoneCallout {
   y: number;
   w: number;
   h: number;
-  kind: 'SITE' | 'LANE' | 'MID' | 'SPAWN' | 'TELEPORTER';
+  kind: 'SITE' | 'LANE' | 'MID' | 'SPAWN' | 'TELEPORTER' | 'DOOR';
+}
+
+export interface CounterOverlayPlan {
+  id: string;
+  label: string;
+  ability: string;
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  sweepRadius: number;
+  riskBeforePct: number;
+  riskAfterPct: number;
+  kind: 'FLASH_ARC' | 'DRONE_SWEEP' | 'REHIT_SMOKE';
 }
 
 export interface UtilityPlacement {

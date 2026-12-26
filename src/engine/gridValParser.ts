@@ -15,6 +15,7 @@ function normalizeMapId(raw: unknown): ValMapId {
   const s = String(raw ?? '').toUpperCase();
   if (s.includes('HAVEN')) return 'HAVEN';
   if (s.includes('BIND')) return 'BIND';
+  if (s.includes('LOTUS')) return 'LOTUS';
   return 'ASCENT';
 }
 

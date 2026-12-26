@@ -1,4 +1,5 @@
 import type {
+  CounterOverlayPlan,
   OperatorPredictionInput,
   OperatorPredictionResult,
   OperatorSightline,
@@ -155,4 +156,63 @@ export function formatRoundClock(secRemaining: number): string {
   const mins = Math.floor(clamped / 60);
   const secs = clamped % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+/**
+ * Computes a concrete visual counter-utility plan overlaid directly on an Operator sightline cone,
+ * quantifying First-Kill risk reduction (e.g. 77% -> 19%) when anti-Op utility is deployed.
+ */
+export function computeCounterOverlayForSightline(
+  line: OperatorSightline
+): CounterOverlayPlan {
+  const lower = line.counterUtility.toLowerCase();
+  const isSmoke = lower.includes('smoke') || lower.includes('cloud');
+  const isDrone =
+    lower.includes('drone') ||
+    lower.includes('dog') ||
+    lower.includes('trailblazer') ||
+    lower.includes('prowler') ||
+    lower.includes('boom bot') ||
+    lower.includes('haunt');
+
+  const kind: CounterOverlayPlan['kind'] = isSmoke
+    ? 'REHIT_SMOKE'
+    : isDrone
+    ? 'DRONE_SWEEP'
+    : 'FLASH_ARC';
+
+  const ability = isSmoke
+    ? 'Anti-Op Choke Smoke + Trade'
+    : isDrone
+    ? 'Recon Drone / Prowler Clear'
+    : 'Pop-Flash + Double Swing';
+
+  // Position counter throw from attacker approach behind targetX/Y toward sniper anchor/midline
+  const dx = line.originX - line.targetX;
+  const dy = line.originY - line.targetY;
+  const fromX = Math.max(8, Math.min(92, Math.round(line.targetX - dx * 0.28 + (line.targetX > 50 ? -8 : 8))));
+  const fromY = Math.max(10, Math.min(92, Math.round(line.targetY - dy * 0.25 + 6)));
+  const toX = Math.max(8, Math.min(92, Math.round(line.originX * 0.62 + line.targetX * 0.38)));
+  const toY = Math.max(10, Math.min(92, Math.round(line.originY * 0.62 + line.targetY * 0.38)));
+
+  const reductionFactor = isSmoke ? 0.72 : isDrone ? 0.68 : 0.64;
+  const riskBeforePct = line.firstKillRatePct;
+  const riskAfterPct = Math.max(
+    12,
+    Math.min(riskBeforePct - 25, Math.round(riskBeforePct * (1 - reductionFactor)))
+  );
+
+  return {
+    id: `counter-${line.id}`,
+    label: `COUNTER // ${ability}`,
+    ability,
+    fromX,
+    fromY,
+    toX,
+    toY,
+    sweepRadius: isSmoke ? 9.5 : isDrone ? 11 : 8,
+    riskBeforePct,
+    riskAfterPct,
+    kind,
+  };
 }
